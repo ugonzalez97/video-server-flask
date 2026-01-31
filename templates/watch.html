@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reproducir Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        .btn-volver {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-volver:hover {
+            transform: translateY(-2px);
+        }
+        
+        .video-wrapper {
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            max-height: 80vh;
+        }
+        
+        .video-title {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.5em;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="/" class="btn-volver">← Volver a la lista</a>
+            <a href="/logout" style="color: #999; text-decoration: none; font-size: 0.9em;">
+                🚪 Cerrar sesión
+            </a>
+        </div>
+        
+        <div class="video-wrapper">
+            <video id="videoPlayer" controls preload="auto" playsinline webkit-playsinline muted>
+                <source src="/videos/{{ video | urlencode }}" type="video/mp4">
+                Tu navegador no soporta la reproducción de video.
+            </video>
+        </div>
+        
+        <div id="videoInfo" style="color: #666; margin-top: 10px; font-size: 0.9em; display: none;">
+            <p>ℹ️ <span id="codecInfo"></span></p>
+        </div>
+        
+        <h2 class="video-title">{{ video }}</h2>
+    </div>
+    
+    <script>
+        // Asegurar que el video se carga correctamente
+        const videoElement = document.getElementById('videoPlayer');
+        
+        videoElement.addEventListener('loadedmetadata', function() {
+            console.log('✓ Video cargado correctamente');
+            console.log('Duración:', videoElement.duration, 'segundos');
+        });
+        
+        videoElement.addEventListener('loadstart', function() {
+            console.log('Iniciando carga del video...');
+            console.log('URL del video:', videoElement.currentSrc);
+        });
+        
+        videoElement.addEventListener('canplay', function() {
+            console.log('✓ Video listo para reproducir');
+        });
+        
+        videoElement.addEventListener('error', function(e) {
+            console.error('❌ Error al cargar el video:', e);
+            console.error('Código de error:', videoElement.error ? videoElement.error.code : 'desconocido');
+            console.error('Mensaje:', videoElement.error ? videoElement.error.message : 'sin mensaje');
+            
+            // Decodificar errores comunes de Chrome
+            if (videoElement.error) {
+                let errorMsg = '';
+                switch(videoElement.error.code) {
+                    case 1: errorMsg = 'MEDIA_ERR_ABORTED - Descarga abortada'; break;
+                    case 2: errorMsg = 'MEDIA_ERR_NETWORK - Error de red'; break;
+                    case 3: errorMsg = 'MEDIA_ERR_DECODE - Error de decodificación'; break;
+                    case 4: errorMsg = 'MEDIA_ERR_SRC_NOT_SUPPORTED - Formato no soportado'; break;
+                }
+                console.error('Tipo de error:', errorMsg);
+            }
+        });
+        
+        // Intentar cargar el video manualmente si hay problemas
+        videoElement.load();
+    </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Videos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        
+        .controles {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn.activo {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .video-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+        
+        .thumbnail-container {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .thumbnail-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .thumbnail-placeholder {
+            font-size: 4em;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.6);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: white;
+            transition: background 0.3s;
+        }
+        
+        .video-card:hover .play-overlay {
+            background: rgba(0,0,0,0.8);
+        }
+        
+        .video-content {
+            padding: 20px;
+        }
+        
+        .video-nombre {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            word-break: break-word;
+            font-size: 1.1em;
+        }
+        
+        .video-info {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .sin-videos {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .emoji {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        
+        .paginacion {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .paginacion a,
+        .paginacion span {
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .paginacion a:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        
+        .paginacion .actual {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .paginacion .deshabilitado {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .info-pagina {
+            text-align: center;
+            color: #666;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: right; margin-bottom: 10px;">
+            <a href="/logout" style="color: #666; text-decoration: none; font-size: 0.9em;">
+                🚪 Cerrar sesión
+            </a>
+        </div>
+        
+        <h1>🎬 Gestor de Videos</h1>
+        
+        <div class="controles">
+            <a href="/?orden=nombre" class="btn {% if orden_actual == 'nombre' %}activo{% endif %}">
+                📝 Ordenar por Nombre
+            </a>
+            <a href="/?orden=tamano" class="btn {% if orden_actual == 'tamano' %}activo{% endif %}">
+                📊 Ordenar por Tamaño
+            </a>
+            <a href="/?orden=fecha" class="btn {% if orden_actual == 'fecha' %}activo{% endif %}">
+                📅 Ordenar por Fecha
+            </a>
+        </div>
+        
+        <div class="info-pagina">
+            Mostrando {{ videos|length }} de {{ total_videos }} videos
+        </div>
+        
+        {% if videos %}
+            <div class="videos-grid">
+                {% for video in videos %}
+                <a href="/watch/{{ video.ruta }}" class="video-card">
+                    <div class="thumbnail-container">
+                        {% if video.miniatura %}
+                            <img src="{{ url_for('static', filename='thumbnails/' + video.miniatura) }}" alt="{{ video.nombre }}">
+                        {% else %}
+                            <div class="thumbnail-placeholder">🎬</div>
+                        {% endif %}
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="video-content">
+                        <div class="video-nombre">{{ video.nombre }}</div>
+                        <div class="video-info">
+                            📦 Tamaño: {{ "%.2f"|format(video.tamano / 1024 / 1024) }} MB
+                        </div>
+                        <div class="video-info">
+                            📅 Modificado: {{ video.fecha|int|timestamp_to_date }}
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            
+            {% if total_paginas > 1 %}
+            <div class="paginacion">
+                {% if pagina_actual > 1 %}
+                    <a href="/?orden={{ orden_actual }}&pagina=1">⏮️ Primera</a>
+                    <a href="/?orden={{ orden_actual }}&pagina={{ pagina_actual - 1 }}">◀️ Anterior</a>
+                {% else %}
+                    <span class="deshabilitado">⏮️ Primera</span>
+                    <span class="deshabilitado">◀️ Anterior</span>
+                {% endif %}
+                
+                {% for num in range(1, total_paginas + 1) %}
+                    {% if num == pagina_actual %}
+                        <span class="actual">{{ num }}</span>
+                    {% elif num == 1 or num == total_paginas or (num >= pagina_actual - 2 and num <= pagina_actual + 2) %}
+                        <a href="/?orden={{ orden_actual }}&pagina={{ num }}">{{ num }}</a>
+                    {% elif num == pagina_actual - 3 or num == pagina_actual + 3 %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagina_actual < total_paginas %}
+                    <a href="/?orden={{ orden_actual }}&pagina={{ pagina_actual + 1 }}">Siguiente ▶️</a>
+                    <a href="/?orden={{ orden_actual }}&pagina={{ total_paginas }}">Última ⏭️</a>
+                {% else %}
+                    <span class="deshabilitado">Siguiente ▶️</span>
+                    <span class="deshabilitado">Última ⏭️</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="sin-videos">
+                <div class="emoji">📹</div>
+                <p>No hay videos disponibles</p>
+                <p style="font-size: 0.8em; margin-top: 10px;">Agrega archivos de video a la carpeta 'videos'</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
